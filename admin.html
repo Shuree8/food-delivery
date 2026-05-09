@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenBite — Админ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:       #2d9e5f;
+      --green-dark:  #1e7a47;
+      --green-light: #e8f7ee;
+      --green-mid:   #b2dfc6;
+      --white:       #ffffff;
+      --gray-50:     #f9fafb;
+      --gray-100:    #f3f4f6;
+      --gray-200:    #e5e7eb;
+      --gray-300:    #d1d5db;
+      --gray-500:    #6b7280;
+      --gray-700:    #374151;
+      --gray-900:    #111827;
+      --sidebar-w:   240px;
+      --radius:      12px;
+      --shadow-sm:   0 1px 4px rgba(0,0,0,.07);
+      --shadow-md:   0 4px 20px rgba(0,0,0,.10);
+      --red:         #ef4444;
+      --yellow:      #f59e0b;
+      --blue:        #3b82f6;
+    }
+
+    body { font-family: 'Inter', sans-serif; background: var(--gray-50); color: var(--gray-900); }
+
+    /* ── LOGIN SCREEN ── */
+    #loginScreen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, var(--green-light), var(--white));
+    }
+    .login-box {
+      background: var(--white); border-radius: 20px; padding: 40px 36px;
+      width: 380px; box-shadow: var(--shadow-md);
+    }
+    .login-box .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+    .login-box .brand-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--green); display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+    .login-box .brand-text { font-size: 1.2rem; font-weight: 700; color: var(--green-dark); }
+    .login-box h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 4px; }
+    .login-box p  { font-size: .85rem; color: var(--gray-500); margin-bottom: 28px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: .82rem; font-weight: 600; color: var(--gray-700); margin-bottom: 6px; }
+    .form-group input {
+      width: 100%; padding: 11px 14px; border: 1.5px solid var(--gray-300);
+      border-radius: 10px; font-size: .92rem; outline: none; transition: border-color .2s;
+      font-family: 'Inter', sans-serif;
+    }
+    .form-group input:focus { border-color: var(--green); }
+    .form-group input.err { border-color: var(--red); }
+    .login-btn {
+      width: 100%; background: var(--green); color: var(--white); border: none;
+      border-radius: 10px; padding: 13px; font-size: 1rem; font-weight: 600;
+      cursor: pointer; transition: background .2s; font-family: 'Inter', sans-serif;
+    }
+    .login-btn:hover { background: var(--green-dark); }
+    .login-err { color: var(--red); font-size: .82rem; text-align: center; margin-top: 10px; display: none; }
+
+    /* ── DASHBOARD LAYOUT ── */
+    #dashboard { display: none; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar {
+      position: fixed; top: 0; left: 0; width: var(--sidebar-w);
+      height: 100vh; background: var(--gray-900);
+      display: flex; flex-direction: column; z-index: 50;
+      overflow-y: auto;
+    }
+    .sidebar-brand {
+      display: flex; align-items: center; gap: 10px;
+      padding: 20px 20px 16px; border-bottom: 1px solid #2d3748;
+    }
+    .sidebar-brand-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--green); display: flex; align-items: center; justify-content: center; font-size: 17px;
+    }
+    .sidebar-brand-text { font-size: 1rem; font-weight: 700; color: var(--white); }
+    .sidebar-brand-sub  { font-size: .68rem; color: var(--gray-500); }
+
+    .sidebar-nav { flex: 1; padding: 12px 10px; }
+    .nav-section-label {
+      font-size: .65rem; font-weight: 600; text-transform: uppercase;
+      color: var(--gray-500); letter-spacing: .08em;
+      padding: 14px 10px 6px;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 8px; cursor: pointer;
+      font-size: .88rem; font-weight: 500; color: #9ca3af;
+      transition: all .2s; margin-bottom: 2px; border: none;
+      background: none; width: 100%; text-align: left; font-family: 'Inter', sans-serif;
+    }
+    .nav-item:hover { background: #1f2937; color: var(--white); }
+    .nav-item.active { background: var(--green-dark); color: var(--white); }
+    .nav-item .icon { font-size: 1.1rem; width: 20px; text-align: center; }
+    .nav-badge {
+      margin-left: auto; background: var(--red); color: var(--white);
+      font-size: .65rem; font-weight: 700; padding: 2px 6px; border-radius: 10px;
+    }
+
+    .sidebar-footer {
+      padding: 14px 10px; border-top: 1px solid #2d3748;
+    }
+    .admin-info {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border-radius: 8px; background: #1f2937;
+    }
+    .admin-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--green); color: var(--white);
+      font-size: .85rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .admin-name  { font-size: .82rem; font-weight: 600; color: var(--white); }
+    .admin-role  { font-size: .7rem; color: var(--gray-500); }
+
+    /* MAIN */
+    .main { margin-left: var(--sidebar-w); padding: 28px 32px; min-height: 100vh; }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .topbar h1 { font-size: 1.4rem; font-weight: 700; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .topbar-date { font-size: .82rem; color: var(--gray-500); }
+    .logout-btn {
+      background: none; border: 1.5px solid #d1d5db; border-radius: 8px;
+      padding: 7px 14px; font-size: .82rem; cursor: pointer; color: var(--gray-700);
+      font-family: 'Inter', sans-serif; transition: all .2s;
+    }
+    .logout-btn:hover { border-color: var(--red); color: var(--red); }
+
+    /* PAGES */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* STAT CARDS */
+    .stat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 18px; margin-bottom: 28px; }
+    .stat-card {
+      background: var(--white); border-radius: var(--radius);
+      padding: 20px 22px; box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; gap: 16px;
+    }
+    .stat-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0;
+    }
+    .stat-icon.green  { background: var(--green-light); }
+    .stat-icon.blue   { background: #eff6ff; }
+    .stat-icon.yellow { background: #fffbeb; }
+    .stat-icon.red    { background: #fef2f2; }
+    .stat-val  { font-size: 1.5rem; font-weight: 700; line-height: 1; }
+    .stat-lbl  { font-size: .78rem; color: var(--gray-500); margin-top: 3px; }
+    .stat-diff { font-size: .75rem; margin-top: 4px; font-weight: 500; }
+    .stat-diff.up   { color: var(--green); }
+    .stat-diff.down { color: var(--red); }
+
+    /* TABLE */
+    .card {
+      background: var(--white); border-radius: var(--radius);
+      box-shadow: var(--shadow-sm); overflow: hidden; margin-bottom: 22px;
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 22px; border-bottom: 1px solid var(--gray-100);
+    }
+    .card-head h3 { font-size: 1rem; font-weight: 700; }
+    .card-head-actions { display: flex; gap: 10px; align-items: center; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left; font-size: .75rem; font-weight: 600;
+      color: var(--gray-500); text-transform: uppercase; letter-spacing: .05em;
+      padding: 11px 22px; border-bottom: 1px solid var(--gray-100);
+      background: var(--gray-50);
+    }
+    td { padding: 13px 22px; font-size: .88rem; border-bottom: 1px solid var(--gray-100); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--gray-50); }
+
+    .badge {
+      display: inline-block; font-size: .72rem; font-weight: 600;
+      padding: 3px 10px; border-radius: 20px;
+    }
+    .badge-green  { background: var(--green-light); color: var(--green-dark); }
+    .badge-yellow { background: #fffbeb; color: #92400e; }
+    .badge-blue   { background: #eff6ff; color: #1d4ed8; }
+    .badge-red    { background: #fef2f2; color: #b91c1c; }
+    .badge-gray   { background: var(--gray-100); color: var(--gray-700); }
+
+    .action-btn {
+      background: none; border: none; cursor: pointer; font-size: .8rem;
+      color: var(--gray-500); padding: 4px 8px; border-radius: 6px;
+      transition: all .2s; font-family: 'Inter', sans-serif;
+    }
+    .action-btn:hover { background: var(--gray-100); color: var(--gray-900); }
+    .action-btn.del:hover { background: #fef2f2; color: var(--red); }
+
+    /* SEARCH BAR inside card */
+    .tbl-search {
+      padding: 8px 14px; border: 1.5px solid var(--gray-200);
+      border-radius: 8px; font-size: .85rem; outline: none;
+      font-family: 'Inter', sans-serif; transition: border-color .2s; width: 220px;
+    }
+    .tbl-search:focus { border-color: var(--green); }
+
+    /* ADD BTN */
+    .add-btn {
+      background: var(--green); color: var(--white); border: none;
+      border-radius: 8px; padding: 8px 16px; font-size: .85rem; font-weight: 600;
+      cursor: pointer; transition: background .2s; font-family: 'Inter', sans-serif;
+    }
+    .add-btn:hover { background: var(--green-dark); }
+
+    /* CHART BAR */
+    .chart-wrap { padding: 20px 22px; }
+    .chart-bars { display: flex; align-items: flex-end; gap: 10px; height: 140px; }
+    .bar-col { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+    .bar {
+      width: 100%; border-radius: 6px 6px 0 0; background: var(--green-light);
+      transition: background .2s; cursor: pointer; position: relative;
+    }
+    .bar:hover { background: var(--green); }
+    .bar-label { font-size: .72rem; color: var(--gray-500); }
+    .bar-val   { font-size: .72rem; font-weight: 600; color: var(--green-dark); }
+
+    /* GRID 2-col */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 22px; }
+
+    /* USER AVATAR */
+    .u-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--green-light); color: var(--green-dark);
+      font-size: .82rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-right: 8px; flex-shrink: 0;
+    }
+    .u-name { font-weight: 600; font-size: .88rem; }
+    .u-sub  { font-size: .75rem; color: var(--gray-500); }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.4); z-index: 200;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--white); border-radius: 18px; padding: 32px 28px;
+      width: 100%; max-width: 440px; box-shadow: var(--shadow-md);
+      position: relative; animation: fadeUp .22s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .modal-close {
+      position: absolute; top: 14px; right: 14px;
+      background: var(--gray-100); border: none; border-radius: 50%;
+      width: 30px; height: 30px; cursor: pointer; font-size: .95rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(70px);
+      background: var(--gray-900); color: var(--white);
+      padding: 11px 22px; border-radius: 40px; font-size: .85rem; font-weight: 500;
+      z-index: 300; transition: transform .3s ease; white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* RESPONSIVE */
+    @media(max-width:900px) {
+      .stat-grid { grid-template-columns: 1fr 1fr; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════
+     НЭВТРЭХ ДЭЛГЭЦ
+══════════════════════════ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="brand">
+      <div class="brand-icon">🥗</div>
+      <div>
+        <div class="brand-text">GreenBite</div>
+        <div style="font-size:.7rem;color:var(--gray-500)">Удирдлагын самбар</div>
+      </div>
+    </div>
+    <h2>Админ нэвтрэх</h2>
+    <p>Зөвхөн зөвшөөрөлтэй хэрэглэгч нэвтэрнэ</p>
+    <div class="form-group">
+      <label>Нэвтрэх нэр</label>
+      <input type="text" id="adLogin" placeholder="admin" />
+    </div>
+    <div class="form-group">
+      <label>Нууц үг</label>
+      <input type="password" id="adPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doAdminLogin()" />
+    </div>
+    <button class="login-btn" onclick="doAdminLogin()">Нэвтрэх →</button>
+    <div class="login-err" id="loginErr">Нэвтрэх нэр эсвэл нууц үг буруу байна</div>
+    <p style="font-size:.75rem;color:var(--gray-300);text-align:center;margin-top:16px">
+      Туршилтын мэдээлэл: admin / admin123
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════════════════
+     DASHBOARD
+══════════════════════════ -->
+<div id="dashboard">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">🥗</div>
+      <div>
+        <div class="sidebar-brand-text">GreenBite</div>
+        <div class="sidebar-brand-sub">Admin Panel</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Үндсэн</div>
+      <button class="nav-item active" onclick="showPage('overview')">
+        <span class="icon">📊</span> Тойм
+      </button>
+      <button class="nav-item" onclick="showPage('orders')">
+        <span class="icon">📦</span> Захиалгууд
+        <span class="nav-badge" id="newOrderBadge">3</span>
+      </button>
+      <button class="nav-item" onclick="showPage('users')">
+        <span class="icon">👥</span> Хэрэглэгчид
+      </button>
+
+      <div class="nav-section-label">Удирдлага</div>
+      <button class="nav-item" onclick="showPage('restaurants')">
+        <span class="icon">🍽️</span> Рестораны
+      </button>
+      <button class="nav-item" onclick="showPage('menu')">
+        <span class="icon">📋</span> Цэс
+      </button>
+      <button class="nav-item" onclick="showPage('couriers')">
+        <span class="icon">🛵</span> Хүргэгчид
+      </button>
+
+      <div class="nav-section-label">Тохиргоо</div>
+      <button class="nav-item" onclick="showPage('settings')">
+        <span class="icon">⚙️</span> Тохиргоо
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="admin-info">
+        <div class="admin-avatar" id="sidebarAvatar">A</div>
+        <div>
+          <div class="admin-name" id="sidebarName">Admin</div>
+          <div class="admin-role">Супер админ</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="pageTitle">Тойм</h1>
+        <div style="font-size:.82rem;color:var(--gray-500);margin-top:2px" id="pageSubtitle">GreenBite удирдлагын самбар</div>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-date" id="todayDate"></span>
+        <a href="index.html" style="font-size:.82rem;color:var(--green);text-decoration:none">🌐 Вэбсайт</a>
+        <button class="logout-btn" onclick="adminLogout()">Гарах</button>
+      </div>
+    </div>
+
+    <!-- ══════ ТОЙМ PAGE ══════ -->
+    <div class="page active" id="page-overview">
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-icon green">📦</div>
+          <div>
+            <div class="stat-val">148</div>
+            <div class="stat-lbl">Өнөөдрийн захиалга</div>
+            <div class="stat-diff up">↑ 12% өчигдрөөс</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue">👥</div>
+          <div>
+            <div class="stat-val">2,341</div>
+            <div class="stat-lbl">Нийт хэрэглэгч</div>
+            <div class="stat-diff up">↑ 8 шинэ өнөөдөр</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon yellow">💰</div>
+          <div>
+            <div class="stat-val">₮1.4сая</div>
+            <div class="stat-lbl">Өнөөдрийн орлого</div>
+            <div class="stat-diff up">↑ 5% өчигдрөөс</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red">🛵</div>
+          <div>
+            <div class="stat-val">24</div>
+            <div class="stat-lbl">Идэвхтэй хүргэгч</div>
+            <div class="stat-diff down">↓ 2 амарч байна</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <!-- Орлогын график -->
+        <div class="card">
+          <div class="card-head">
+            <h3>📈 7 хоногийн орлого</h3>
+            <span style="font-size:.8rem;color:var(--gray-500)">Энэ долоо хоног</span>
+          </div>
+          <div class="chart-wrap">
+            <div class="chart-bars" id="revenueChart"></div>
+          </div>
+        </div>
+
+        <!-- Захиалгын статус -->
+        <div class="card">
+          <div class="card-head"><h3>🎯 Захиалгын статус</h3></div>
+          <div style="padding:20px 22px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="display:flex;align-items:center;gap:8px"><div style="width:10px;height:10px;border-radius:50%;background:var(--green)"></div><span style="font-size:.85rem">Хүргэгдсэн</span></div>
+              <div style="display:flex;align-items:center;gap:8px"><strong>89</strong><div style="width:80px;background:var(--gray-100);border-radius:4px;height:6px"><div style="width:60%;background:var(--green);border-radius:4px;height:6px"></div></div></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="display:flex;align-items:center;gap:8px"><div style="width:10px;height:10px;border-radius:50%;background:var(--yellow)"></div><span style="font-size:.85rem">Хүргэлтэнд</span></div>
+              <div style="display:flex;align-items:center;gap:8px"><strong>34</strong><div style="width:80px;background:var(--gray-100);border-radius:4px;height:6px"><div style="width:23%;background:var(--yellow);border-radius:4px;height:6px"></div></div></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="display:flex;align-items:center;gap:8px"><div style="width:10px;height:10px;border-radius:50%;background:var(--blue)"></div><span style="font-size:.85rem">Бэлдэж байна</span></div>
+              <div style="display:flex;align-items:center;gap:8px"><strong>21</strong><div style="width:80px;background:var(--gray-100);border-radius:4px;height:6px"><div style="width:14%;background:var(--blue);border-radius:4px;height:6px"></div></div></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="display:flex;align-items:center;gap:8px"><div style="width:10px;height:10px;border-radius:50%;background:var(--red)"></div><span style="font-size:.85rem">Цуцлагдсан</span></div>
+              <div style="display:flex;align-items:center;gap:8px"><strong>4</strong><div style="width:80px;background:var(--gray-100);border-radius:4px;height:6px"><div style="width:3%;background:var(--red);border-radius:4px;height:6px"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Сүүлийн захиалгууд -->
+      <div class="card">
+        <div class="card-head">
+          <h3>🕐 Сүүлийн захиалгууд</h3>
+          <button class="add-btn" onclick="showPage('orders')">Бүгдийг харах</button>
+        </div>
+        <table>
+          <thead><tr>
+            <th>#</th><th>Хэрэглэгч</th><th>Хоол</th><th>Нийт</th><th>Статус</th><th>Цаг</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>#1048</td><td><span class="u-avatar">Б</span><span class="u-name">Болд</span></td><td>Хоолмог × 2</td><td>₮17,000</td><td><span class="badge badge-yellow">Хүргэлтэнд</span></td><td>14:32</td></tr>
+            <tr><td>#1047</td><td><span class="u-avatar">Э</span><span class="u-name">Энхцэцэг</span></td><td>Цэзарь салат</td><td>₮6,900</td><td><span class="badge badge-green">Хүргэгдсэн</span></td><td>14:18</td></tr>
+            <tr><td>#1046</td><td><span class="u-avatar">Д</span><span class="u-name">Дулмаа</span></td><td>Пицца Маргарита</td><td>₮12,000</td><td><span class="badge badge-blue">Бэлдэж байна</span></td><td>14:05</td></tr>
+            <tr><td>#1045</td><td><span class="u-avatar">Г</span><span class="u-name">Ганбаатар</span></td><td>Бизнес ланч × 3</td><td>₮34,500</td><td><span class="badge badge-green">Хүргэгдсэн</span></td><td>13:50</td></tr>
+            <tr><td>#1044</td><td><span class="u-avatar">Н</span><span class="u-name">Нарантуяа</span></td><td>Бабл ти × 2</td><td>₮9,000</td><td><span class="badge badge-red">Цуцлагдсан</span></td><td>13:30</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════ ЗАХИАЛГУУД PAGE ══════ -->
+    <div class="page" id="page-orders">
+      <div class="card">
+        <div class="card-head">
+          <h3>📦 Бүх захиалгууд</h3>
+          <div class="card-head-actions">
+            <input class="tbl-search" type="text" placeholder="🔍 Хайх…" oninput="filterTable(this,'ordersTable')" />
+            <select style="padding:8px 12px;border:1.5px solid var(--gray-200);border-radius:8px;font-size:.85rem;outline:none;font-family:Inter,sans-serif" onchange="filterStatus(this)">
+              <option value="">Бүх статус</option>
+              <option>Хүргэгдсэн</option>
+              <option>Хүргэлтэнд</option>
+              <option>Бэлдэж байна</option>
+              <option>Цуцлагдсан</option>
+            </select>
+          </div>
+        </div>
+        <table id="ordersTable">
+          <thead><tr>
+            <th>#</th><th>Хэрэглэгч</th><th>Утас</th><th>Хоол</th><th>Хаяг</th><th>Нийт</th><th>Статус</th><th>Огноо</th><th>Үйлдэл</th>
+          </tr></thead>
+          <tbody id="ordersTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════ ХЭРЭГЛЭГЧИД PAGE ══════ -->
+    <div class="page" id="page-users">
+      <div class="card">
+        <div class="card-head">
+          <h3>👥 Бүх хэрэглэгчид</h3>
+          <div class="card-head-actions">
+            <input class="tbl-search" type="text" placeholder="🔍 Нэр, утас хайх…" oninput="filterTable(this,'usersTable')" />
+          </div>
+        </div>
+        <table id="usersTable">
+          <thead><tr>
+            <th>Хэрэглэгч</th><th>Утас</th><th>И-мэйл</th><th>Захиалга</th><th>Нийт зарцуулсан</th><th>Бүртгүүлсэн</th><th>Статус</th><th>Үйлдэл</th>
+          </tr></thead>
+          <tbody id="usersTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════ РЕСТОРАНЫ PAGE ══════ -->
+    <div class="page" id="page-restaurants">
+      <div class="card">
+        <div class="card-head">
+          <h3>🍽️ Рестораны жагсаалт</h3>
+          <div class="card-head-actions">
+            <input class="tbl-search" type="text" placeholder="🔍 Ресторан хайх…" oninput="filterTable(this,'restTable')" />
+            <button class="add-btn" onclick="openModal('addRestModal')">+ Нэмэх</button>
+          </div>
+        </div>
+        <table id="restTable">
+          <thead><tr>
+            <th>Ресторан</th><th>Ангилал</th><th>Үнэлгээ</th><th>Захиалга/өдөр</th><th>Орлого</th><th>Статус</th><th>Үйлдэл</th>
+          </tr></thead>
+          <tbody id="restTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════ ЦЭС PAGE ══════ -->
+    <div class="page" id="page-menu">
+      <div class="card">
+        <div class="card-head">
+          <h3>📋 Хоолны цэс</h3>
+          <div class="card-head-actions">
+            <input class="tbl-search" type="text" placeholder="🔍 Хоол хайх…" oninput="filterTable(this,'menuTable')" />
+            <button class="add-btn" onclick="openModal('addMenuModal')">+ Нэмэх</button>
+          </div>
+        </div>
+        <table id="menuTable">
+          <thead><tr>
+            <th>Хоол</th><th>Ресторан</th><th>Ангилал</th><th>Үнэ</th><th>Захиалгын тоо</th><th>Статус</th><th>Үйлдэл</th>
+          </tr></thead>
+          <tbody id="menuTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════ ХҮРГЭГЧИД PAGE ══════ -->
+    <div class="page" id="page-couriers">
+      <div class="card">
+        <div class="card-head">
+          <h3>🛵 Хүргэгчид</h3>
+          <div class="card-head-actions">
+            <input class="tbl-search" type="text" placeholder="🔍 Хайх…" oninput="filterTable(this,'courierTable')" />
+            <button class="add-btn" onclick="openModal('addCourierModal')">+ Нэмэх</button>
+          </div>
+        </div>
+        <table id="courierTable">
+          <thead><tr>
+            <th>Хүргэгч</th><th>Утас</th><th>Тээврийн хэрэгсэл</th><th>Идэвхтэй захиалга</th><th>Нийт хүргэлт</th><th>Үнэлгээ</th><th>Статус</th><th>Үйлдэл</th>
+          </tr></thead>
+          <tbody id="courierTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════ ТОХИРГОО PAGE ══════ -->
+    <div class="page" id="page-settings">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>⚙️ Ерөнхий тохиргоо</h3></div>
+          <div style="padding:20px 22px;display:flex;flex-direction:column;gap:16px">
+            <div class="form-group"><label>Вэбсайтын нэр</label><input type="text" value="GreenBite" /></div>
+            <div class="form-group"><label>Хүргэлтийн хамгийн бага дүн (₮)</label><input type="number" value="2000" /></div>
+            <div class="form-group"><label>Хүргэлтийн хөлс (₮)</label><input type="number" value="1500" /></div>
+            <div class="form-group"><label>Холбоо барих утас</label><input type="text" value="7777-8888" /></div>
+            <button class="add-btn" onclick="showToast('✅ Тохиргоо хадгалагдлаа')">Хадгалах</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>🔒 Админ бүртгэл</h3></div>
+          <div style="padding:20px 22px;display:flex;flex-direction:column;gap:16px">
+            <div class="form-group"><label>Нэвтрэх нэр</label><input type="text" value="admin" /></div>
+            <div class="form-group"><label>Одоогийн нууц үг</label><input type="password" placeholder="••••••••" /></div>
+            <div class="form-group"><label>Шинэ нууц үг</label><input type="password" placeholder="••••••••" /></div>
+            <div class="form-group"><label>Нууц үг давтах</label><input type="password" placeholder="••••••••" /></div>
+            <button class="add-btn" onclick="showToast('✅ Нууц үг шинэчлэгдлээ')">Нууц үг солих</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══════ MODALS ══════ -->
+
+<!-- Ресторан нэмэх -->
+<div class="modal-overlay" id="addRestModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('addRestModal')">✕</button>
+    <h3>🍽️ Ресторан нэмэх</h3>
+    <div class="form-group"><label>Рестораны нэр</label><input type="text" id="rName" placeholder="Рестораны нэр" /></div>
+    <div class="form-group"><label>Ангилал</label>
+      <select id="rCat" style="width:100%;padding:11px 14px;border:1.5px solid var(--gray-300);border-radius:10px;font-size:.92rem;outline:none;font-family:Inter,sans-serif">
+        <option>Монгол</option><option>Эрүүл</option><option>Фаст фуд</option>
+        <option>Азийн</option><option>Пицца</option><option>Амттан</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Хаяг</label><input type="text" id="rAddr" placeholder="Ресторанй хаяг" /></div>
+    <div class="form-group"><label>Утас</label><input type="tel" id="rPhone" placeholder="99112233" /></div>
+    <button class="login-btn" onclick="addRestaurant()">Нэмэх</button>
+  </div>
+</div>
+
+<!-- Хоол нэмэх -->
+<div class="modal-overlay" id="addMenuModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('addMenuModal')">✕</button>
+    <h3>📋 Хоол нэмэх</h3>
+    <div class="form-group"><label>Хоолны нэр</label><input type="text" id="mName" placeholder="Хоолны нэр" /></div>
+    <div class="form-group"><label>Ресторан</label>
+      <select id="mRest" style="width:100%;padding:11px 14px;border:1.5px solid var(--gray-300);border-radius:10px;font-size:.92rem;outline:none;font-family:Inter,sans-serif">
+        <option>Хан Бүргэд</option><option>GreenKitchen</option><option>Pizza Palace</option>
+        <option>Asian Wok</option><option>Burger Hub</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Үнэ (₮)</label><input type="number" id="mPrice" placeholder="8500" /></div>
+    <div class="form-group"><label>Тайлбар</label><input type="text" id="mDesc" placeholder="Хоолны тайлбар" /></div>
+    <button class="login-btn" onclick="addMenuItem()">Нэмэх</button>
+  </div>
+</div>
+
+<!-- Хүргэгч нэмэх -->
+<div class="modal-overlay" id="addCourierModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('addCourierModal')">✕</button>
+    <h3>🛵 Хүргэгч нэмэх</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label>Овог</label><input type="text" id="cLn" placeholder="Овог" /></div>
+      <div class="form-group"><label>Нэр</label><input type="text" id="cFn" placeholder="Нэр" /></div>
+    </div>
+    <div class="form-group"><label>Утас</label><input type="tel" id="cPhone" placeholder="99112233" /></div>
+    <div class="form-group"><label>Тээврийн хэрэгсэл</label>
+      <select id="cVehicle" style="width:100%;padding:11px 14px;border:1.5px solid var(--gray-300);border-radius:10px;font-size:.92rem;outline:none;font-family:Inter,sans-serif">
+        <option>🛵 Мотоцикл</option><option>🚲 Дугуй</option><option>🚗 Машин</option>
+      </select>
+    </div>
+    <button class="login-btn" onclick="addCourier()">Нэмэх</button>
+  </div>
+</div>
+
+<!-- Захиалга дэлгэрэнгүй -->
+<div class="modal-overlay" id="orderDetailModal">
+  <div class="modal" style="max-width:480px">
+    <button class="modal-close" onclick="closeModal('orderDetailModal')">✕</button>
+    <h3 id="orderDetailTitle">Захиалгын дэлгэрэнгүй</h3>
+    <div id="orderDetailBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  /* ══ CREDENTIALS ══ */
+  const ADMIN_USER = 'admin';
+  const ADMIN_PASS = 'admin123';
+
+  /* ══ LOGIN ══ */
+  function doAdminLogin() {
+    const u = document.getElementById('adLogin').value.trim();
+    const p = document.getElementById('adPass').value;
+    if (u === ADMIN_USER && p === ADMIN_PASS) {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('dashboard').style.display  = 'block';
+      document.getElementById('sidebarName').textContent  = 'Admin';
+      document.getElementById('sidebarAvatar').textContent = 'A';
+      document.getElementById('todayDate').textContent =
+        new Date().toLocaleDateString('mn-MN',{year:'numeric',month:'long',day:'numeric'});
+      initData();
+    } else {
+      document.getElementById('loginErr').style.display = 'block';
+    }
+  }
+
+  function adminLogout() {
+    document.getElementById('loginScreen').style.display = '';
+    document.getElementById('dashboard').style.display  = 'none';
+    document.getElementById('adLogin').value = '';
+    document.getElementById('adPass').value  = '';
+    document.getElementById('loginErr').style.display = 'none';
+  }
+
+  /* ══ SIDEBAR NAV ══ */
+  const pageTitles = {
+    overview:'Тойм', orders:'Захиалгууд', users:'Хэрэглэгчид',
+    restaurants:'Рестораны', menu:'Хоолны цэс', couriers:'Хүргэгчид', settings:'Тохиргоо'
+  };
+
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    event.currentTarget.classList.add('active');
+    document.getElementById('pageTitle').textContent = pageTitles[id];
+    if (id==='orders') renderOrders();
+    if (id==='users')  renderUsers();
+    if (id==='restaurants') renderRestaurants();
+    if (id==='menu')   renderMenu();
+    if (id==='couriers') renderCouriers();
+  }
+
+  /* ══ SAMPLE DATA ══ */
+  let orders = [
+    {id:'#1048',name:'Болд Бат',phone:'99001122',food:'Хоолмог × 2',addr:'Баянзүрх, 5-р хороо, 24-р байр, 302',total:'₮17,000',status:'Хүргэлтэнд',date:'2026.05.10 14:32'},
+    {id:'#1047',name:'Энхцэцэг Д',phone:'88223344',food:'Цэзарь салат',addr:'Сүхбаатар, 3-р хороо, 12-р байр, 105',total:'₮6,900',status:'Хүргэгдсэн',date:'2026.05.10 14:18'},
+    {id:'#1046',name:'Дулмаа С',phone:'99887766',food:'Пицца Маргарита',addr:'Хан-Уул, 7-р хороо, 8-р байр, 201',total:'₮12,000',status:'Бэлдэж байна',date:'2026.05.10 14:05'},
+    {id:'#1045',name:'Ганбаатар Н',phone:'91234567',food:'Бизнес ланч × 3',addr:'Баянгол, 2-р хороо, 36-р байр, 412',total:'₮34,500',status:'Хүргэгдсэн',date:'2026.05.10 13:50'},
+    {id:'#1044',name:'Нарантуяа Ж',phone:'99556677',food:'Бабл ти × 2',addr:'Чингэлтэй, 6-р хороо, 3-р байр, 78',total:'₮9,000',status:'Цуцлагдсан',date:'2026.05.10 13:30'},
+    {id:'#1043',name:'Мөнхбаяр Э',phone:'88990011',food:'Гурилтай шөл',addr:'Баянзүрх, 1-р хороо, 54-р байр, 516',total:'₮7,200',status:'Хүргэгдсэн',date:'2026.05.10 13:10'},
+  ];
+
+  let users = [
+    {name:'Болд Бат',phone:'99001122',email:'bold@gmail.com',orders:12,spent:'₮148,500',date:'2026.03.12',status:'Идэвхтэй'},
+    {name:'Энхцэцэг Д',phone:'88223344',email:'enkh@mail.mn',orders:8,spent:'₮76,200',date:'2026.04.01',status:'Идэвхтэй'},
+    {name:'Дулмаа С',phone:'99887766',email:'dulm@gmail.com',orders:3,spent:'₮24,000',date:'2026.04.20',status:'Идэвхтэй'},
+    {name:'Ганбаатар Н',phone:'91234567',email:'gan@mn.mn',orders:21,spent:'₮312,000',date:'2026.02.08',status:'Идэвхтэй'},
+    {name:'Нарантуяа Ж',phone:'99556677',email:'nara@gmail.com',orders:1,spent:'₮9,000',date:'2026.05.09',status:'Хаагдсан'},
+    {name:'Мөнхбаяр Э',phone:'88990011',email:'munkh@mail.mn',orders:15,spent:'₮198,000',date:'2026.03.28',status:'Идэвхтэй'},
+  ];
+
+  let restaurants = [
+    {emoji:'🥘',name:'Хан Бүргэд',cat:'Монгол',rating:'4.8',orders:48,revenue:'₮420,000',status:'Нээлттэй'},
+    {emoji:'🥗',name:'GreenKitchen',cat:'Эрүүл',rating:'4.9',orders:62,revenue:'₮380,000',status:'Нээлттэй'},
+    {emoji:'🍕',name:'Pizza Palace',cat:'Пицца',rating:'4.6',orders:31,revenue:'₮372,000',status:'Нээлттэй'},
+    {emoji:'🍜',name:'Asian Wok',cat:'Азийн',rating:'4.7',orders:27,revenue:'₮216,000',status:'Нээлттэй'},
+    {emoji:'🍔',name:'Burger Hub',cat:'Фаст фуд',rating:'4.5',orders:19,revenue:'₮171,000',status:'Хаалттай'},
+    {emoji:'🍰',name:'Sweet Corner',cat:'Амттан',rating:'4.8',orders:23,revenue:'₮119,000',status:'Нээлттэй'},
+  ];
+
+  let menu = [
+    {emoji:'🥘',name:'Хоолмог',rest:'Хан Бүргэд',cat:'Монгол',price:'₮8,500',orders:89,status:'Идэвхтэй'},
+    {emoji:'🥗',name:'Цэзарь салат',rest:'GreenKitchen',cat:'Эрүүл',price:'₮6,900',orders:124,status:'Идэвхтэй'},
+    {emoji:'🍜',name:'Гурилтай шөл',rest:'Asian Wok',cat:'Азийн',price:'₮7,200',orders:67,status:'Идэвхтэй'},
+    {emoji:'🍕',name:'Маргарита пицца',rest:'Pizza Palace',cat:'Пицца',price:'₮12,000',orders:51,status:'Идэвхтэй'},
+    {emoji:'🍔',name:'Чиз бургер',rest:'Burger Hub',cat:'Фаст фуд',price:'₮9,800',orders:43,status:'Хаагдсан'},
+    {emoji:'🧋',name:'Бабл ти',rest:'GreenKitchen',cat:'Ундаа',price:'₮4,500',orders:198,status:'Идэвхтэй'},
+  ];
+
+  let couriers = [
+    {name:'Батбаяр Д',phone:'99112200',vehicle:'🛵 Мотоцикл',active:2,total:312,rating:'4.9',status:'Идэвхтэй'},
+    {name:'Оюунбаяр С',phone:'88334411',vehicle:'🛵 Мотоцикл',active:1,total:187,rating:'4.7',status:'Идэвхтэй'},
+    {name:'Энхболд Г',phone:'91223344',vehicle:'🚲 Дугуй',active:0,total:98,rating:'4.8',status:'Чөлөөтэй'},
+    {name:'Сарнай Б',phone:'99445566',vehicle:'🚗 Машин',active:3,total:421,rating:'4.9',status:'Идэвхтэй'},
+    {name:'Жаргал М',phone:'88667788',vehicle:'🛵 Мотоцикл',active:0,total:56,rating:'4.5',status:'Амарч байна'},
+  ];
+
+  /* ══ RENDER FUNCTIONS ══ */
+  const statusBadge = s => {
+    const map = {
+      'Хүргэгдсэн':'badge-green','Хүргэлтэнд':'badge-yellow',
+      'Бэлдэж байна':'badge-blue','Цуцлагдсан':'badge-red',
+      'Идэвхтэй':'badge-green','Хаагдсан':'badge-red',
+      'Нээлттэй':'badge-green','Хаалттай':'badge-gray',
+      'Чөлөөтэй':'badge-blue','Амарч байна':'badge-gray',
+    };
+    return `<span class="badge ${map[s]||'badge-gray'}">${s}</span>`;
+  };
+
+  function renderOrders() {
+    document.getElementById('ordersTbody').innerHTML = orders.map((o,i) => `
+      <tr>
+        <td><strong>${o.id}</strong></td>
+        <td><span class="u-avatar">${o.name[0]}</span><span class="u-name">${o.name}</span></td>
+        <td>${o.phone}</td>
+        <td>${o.food}</td>
+        <td style="max-width:160px;font-size:.78rem;color:var(--gray-500)">${o.addr}</td>
+        <td><strong>${o.total}</strong></td>
+        <td>${statusBadge(o.status)}</td>
+        <td style="font-size:.78rem;color:var(--gray-500)">${o.date}</td>
+        <td>
+          <button class="action-btn" onclick="viewOrder(${i})">👁 Харах</button>
+          <button class="action-btn del" onclick="deleteRow('orders',${i})">🗑</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderUsers() {
+    document.getElementById('usersTbody').innerHTML = users.map((u,i) => `
+      <tr>
+        <td><div style="display:flex;align-items:center"><span class="u-avatar">${u.name[0]}</span><div><div class="u-name">${u.name}</div></div></div></td>
+        <td>${u.phone}</td>
+        <td style="font-size:.8rem;color:var(--gray-500)">${u.email}</td>
+        <td><strong>${u.orders}</strong></td>
+        <td><strong style="color:var(--green-dark)">${u.spent}</strong></td>
+        <td style="font-size:.78rem;color:var(--gray-500)">${u.date}</td>
+        <td>${statusBadge(u.status)}</td>
+        <td>
+          <button class="action-btn" onclick="toggleUserStatus(${i})">${u.status==='Идэвхтэй'?'🔒 Хаах':'✅ Нээх'}</button>
+          <button class="action-btn del" onclick="deleteRow('users',${i})">🗑</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderRestaurants() {
+    document.getElementById('restTbody').innerHTML = restaurants.map((r,i) => `
+      <tr>
+        <td><span style="font-size:1.3rem;margin-right:8px">${r.emoji}</span><strong>${r.name}</strong></td>
+        <td><span class="badge badge-green">${r.cat}</span></td>
+        <td>★ ${r.rating}</td>
+        <td>${r.orders}</td>
+        <td><strong style="color:var(--green-dark)">${r.revenue}</strong></td>
+        <td>${statusBadge(r.status)}</td>
+        <td>
+          <button class="action-btn" onclick="toggleRestStatus(${i})">${r.status==='Нээлттэй'?'🔒 Хаах':'✅ Нээх'}</button>
+          <button class="action-btn del" onclick="deleteRow('restaurants',${i})">🗑</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderMenu() {
+    document.getElementById('menuTbody').innerHTML = menu.map((m,i) => `
+      <tr>
+        <td><span style="font-size:1.2rem;margin-right:8px">${m.emoji}</span><strong>${m.name}</strong></td>
+        <td>${m.rest}</td>
+        <td><span class="badge badge-blue">${m.cat}</span></td>
+        <td><strong>${m.price}</strong></td>
+        <td>${m.orders}</td>
+        <td>${statusBadge(m.status)}</td>
+        <td>
+          <button class="action-btn" onclick="toggleMenuStatus(${i})">${m.status==='Идэвхтэй'?'⏸ Зогсоох':'▶ Идэвхжүүлэх'}</button>
+          <button class="action-btn del" onclick="deleteRow('menu',${i})">🗑</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderCouriers() {
+    document.getElementById('courierTbody').innerHTML = couriers.map((c,i) => `
+      <tr>
+        <td><span class="u-avatar">${c.name[0]}</span><strong>${c.name}</strong></td>
+        <td>${c.phone}</td>
+        <td>${c.vehicle}</td>
+        <td><strong>${c.active}</strong></td>
+        <td>${c.total}</td>
+        <td>★ ${c.rating}</td>
+        <td>${statusBadge(c.status)}</td>
+        <td>
+          <button class="action-btn del" onclick="deleteRow('couriers',${i})">🗑</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  /* ══ ADD FUNCTIONS ══ */
+  function addRestaurant() {
+    const name = document.getElementById('rName').value.trim();
+    if (!name) { showToast('⚠️ Нэр оруулна уу'); return; }
+    restaurants.unshift({
+      emoji:'🍽️', name,
+      cat: document.getElementById('rCat').value,
+      rating:'—',orders:0,revenue:'₮0',status:'Нээлттэй'
+    });
+    renderRestaurants(); closeModal('addRestModal');
+    document.getElementById('rName').value=''; showToast('✅ Ресторан нэмэгдлээ!');
+  }
+
+  function addMenuItem() {
+    const name = document.getElementById('mName').value.trim();
+    const price = document.getElementById('mPrice').value;
+    if (!name || !price) { showToast('⚠️ Бүх талбарыг бөглөнө үү'); return; }
+    menu.unshift({
+      emoji:'🍽️', name,
+      rest: document.getElementById('mRest').value,
+      cat:'Бусад',
+      price:`₮${Number(price).toLocaleString()}`,
+      orders:0, status:'Идэвхтэй'
+    });
+    renderMenu(); closeModal('addMenuModal');
+    document.getElementById('mName').value=''; document.getElementById('mPrice').value='';
+    showToast('✅ Хоол нэмэгдлээ!');
+  }
+
+  function addCourier() {
+    const fn = document.getElementById('cFn').value.trim();
+    const ln = document.getElementById('cLn').value.trim();
+    const ph = document.getElementById('cPhone').value.trim();
+    if (!fn || !ph) { showToast('⚠️ Нэр, утас оруулна уу'); return; }
+    couriers.unshift({
+      name:`${ln} ${fn}`, phone:ph,
+      vehicle: document.getElementById('cVehicle').value,
+      active:0, total:0, rating:'—', status:'Чөлөөтэй'
+    });
+    renderCouriers(); closeModal('addCourierModal');
+    document.getElementById('cFn').value=''; document.getElementById('cLn').value=''; document.getElementById('cPhone').value='';
+    showToast('✅ Хүргэгч нэмэгдлээ!');
+  }
+
+  /* ══ TOGGLE STATUS ══ */
+  function toggleUserStatus(i) {
+    users[i].status = users[i].status==='Идэвхтэй' ? 'Хаагдсан' : 'Идэвхтэй';
+    renderUsers(); showToast('✅ Статус шинэчлэгдлээ');
+  }
+  function toggleRestStatus(i) {
+    restaurants[i].status = restaurants[i].status==='Нээлттэй' ? 'Хаалттай' : 'Нээлттэй';
+    renderRestaurants(); showToast('✅ Статус шинэчлэгдлээ');
+  }
+  function toggleMenuStatus(i) {
+    menu[i].status = menu[i].status==='Идэвхтэй' ? 'Хаагдсан' : 'Идэвхтэй';
+    renderMenu(); showToast('✅ Статус шинэчлэгдлээ');
+  }
+
+  /* ══ DELETE ══ */
+  function deleteRow(type, i) {
+    if (!confirm('Устгахдаа итгэлтэй байна уу?')) return;
+    ({orders,users,restaurants,menu,couriers})[type].splice(i,1);
+    const renders = {orders:renderOrders,users:renderUsers,restaurants:renderRestaurants,menu:renderMenu,couriers:renderCouriers};
+    renders[type](); showToast('🗑 Амжилттай устгагдлаа');
+  }
+
+  /* ══ VIEW ORDER ══ */
+  function viewOrder(i) {
+    const o = orders[i];
+    document.getElementById('orderDetailTitle').textContent = `Захиалга ${o.id}`;
+    document.getElementById('orderDetailBody').innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:4px">
+        <div class="info-row" style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--gray-100)">
+          <span style="color:var(--gray-500);font-size:.85rem">Хэрэглэгч</span><strong>${o.name}</strong>
+        </div>
+        <div class="info-row" style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--gray-100)">
+          <span style="color:var(--gray-500);font-size:.85rem">Утас</span><strong>${o.phone}</strong>
+        </div>
+        <div class="info-row" style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--gray-100)">
+          <span style="color:var(--gray-500);font-size:.85rem">Хоол</span><strong>${o.food}</strong>
+        </div>
+        <div class="info-row" style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--gray-100)">
+          <span style="color:var(--gray-500);font-size:.85rem">Хаяг</span><span style="text-align:right;font-size:.85rem;max-width:220px">${o.addr}</span>
+        </div>
+        <div class="info-row" style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--gray-100)">
+          <span style="color:var(--gray-500);font-size:.85rem">Нийт дүн</span><strong style="color:var(--green-dark)">${o.total}</strong>
+        </div>
+        <div class="info-row" style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--gray-100)">
+          <span style="color:var(--gray-500);font-size:.85rem">Статус</span>${statusBadge(o.status)}
+        </div>
+        <div class="info-row" style="display:flex;justify-content:space-between;padding:10px 0">
+          <span style="color:var(--gray-500);font-size:.85rem">Огноо</span><span style="font-size:.85rem">${o.date}</span>
+        </div>
+        <select onchange="orders[${i}].status=this.value;renderOrders()" style="width:100%;padding:10px 14px;border:1.5px solid var(--gray-300);border-radius:10px;font-size:.9rem;outline:none;font-family:Inter,sans-serif;margin-top:4px">
+          <option ${o.status==='Бэлдэж байна'?'selected':''}>Бэлдэж байна</option>
+          <option ${o.status==='Хүргэлтэнд'?'selected':''}>Хүргэлтэнд</option>
+          <option ${o.status==='Хүргэгдсэн'?'selected':''}>Хүргэгдсэн</option>
+          <option ${o.status==='Цуцлагдсан'?'selected':''}>Цуцлагдсан</option>
+        </select>
+      </div>
+    `;
+    openModal('orderDetailModal');
+  }
+
+  /* ══ TABLE SEARCH ══ */
+  function filterTable(inp, tableId) {
+    const q = inp.value.toLowerCase();
+    document.querySelectorAll(`#${tableId} tbody tr`).forEach(tr => {
+      tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+
+  function filterStatus(sel) {
+    const q = sel.value.toLowerCase();
+    document.querySelectorAll('#ordersTable tbody tr').forEach(tr => {
+      tr.style.display = !q || tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+
+  /* ══ MODAL ══ */
+  function openModal(id)  { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  document.querySelectorAll('.modal-overlay').forEach(el => {
+    el.addEventListener('click', e => { if(e.target===el) el.classList.remove('open'); });
+  });
+
+  /* ══ CHART ══ */
+  function initData() {
+    const days   = ['Да','Мя','Лх','Пү','Ба','Бя','Ня'];
+    const values = [820,940,680,1100,1350,1420,980];
+    const max    = Math.max(...values);
+    document.getElementById('revenueChart').innerHTML = days.map((d,i) => `
+      <div class="bar-col">
+        <div class="bar-val">${(values[i]/1000).toFixed(1)}с</div>
+        <div class="bar" style="height:${(values[i]/max)*110}px" title="${d}: ₮${values[i].toLocaleString()}к"></div>
+        <div class="bar-label">${d}</div>
+      </div>
+    `).join('');
+  }
+
+  /* ══ TOAST ══ */
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>
